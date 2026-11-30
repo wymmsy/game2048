@@ -7,6 +7,48 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="game">
+    <header class="header">
+      <button class="menu-btn" type="button" aria-label="Меню">☰</button>
+      <h1 class="title">2048</h1>
+      <div class="scores">
+        <div class="score-box">
+          <span class="score-label">Score</span>
+          <span class="score-value" id="score">0</span>
+        </div>
+        <div class="score-box">
+          <span class="score-label">Best</span>
+          <span class="score-value" id="best">0</span>
+        </div>
+      </div>
+      <button class="new-game-btn" type="button" id="new-game-btn">New Game</button>
+    </header>
+
+    <main class="board" id="board">
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+      <div class="cell"></div>
+    </main>
+
+    <div class="controls">
+      <button class="control-btn" type="button" id="undo-btn" aria-label="Отменить ход">↺</button>
+      <button class="control-btn" type="button" id="restart-btn" aria-label="Начать заново">⟳</button>
+      <button class="control-btn" type="button" id="leaderboard-btn" aria-label="Таблица рекордов">▦</button>
+    </div>
+  </div>
 
   <script src="js/script.js"></script>
 </body>
