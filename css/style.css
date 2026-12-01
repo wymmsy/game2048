@@ -118,6 +118,39 @@ body {
   font-size: 1.8rem;
   font-weight: 700;
   color: #3c3a32;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.name-input {
+  width: 200px;
+  max-width: 80%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: #f9f6f2;
+  color: #3c3a32;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.name-input:focus {
+  outline: 2px solid #8f7a66;
+}
+
+.save-score-btn {
+  background-color: #8f7a66;
+  color: #f9f6f2;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.save-score-btn:hover {
+  background-color: #9f8b76;
 }
 
 .game-over-restart-btn {

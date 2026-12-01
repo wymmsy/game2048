@@ -2,6 +2,8 @@
 
 const SIZE = 4;
 const STORAGE_KEY = '2048-game-state';
+const LEADERBOARD_KEY = '2048-leaderboard';
+const LEADERBOARD_SIZE = 10;
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
@@ -10,6 +12,9 @@ const newGameBtn = document.getElementById('new-game-btn');
 const restartBtn = document.getElementById('restart-btn');
 const undoBtn = document.getElementById('undo-btn');
 const gameOverEl = document.getElementById('game-over');
+const gameOverMessageEl = document.getElementById('game-over-message');
+const nameInputEl = document.getElementById('name-input');
+const saveScoreBtn = document.getElementById('save-score-btn');
 const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
 
 let board = createEmptyBoard();
@@ -40,6 +45,27 @@ function loadState() {
   } catch (error) {
     return null;
   }
+}
+
+function loadLeaderboard() {
+  const raw = localStorage.getItem(LEADERBOARD_KEY);
+  if (!raw) return [];
+
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveLeaderboard(entries) {
+  const top = entries
+    .slice()
+    .sort((a, b) => b.score - a.score)
+    .slice(0, LEADERBOARD_SIZE);
+
+  localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(top));
 }
 
 function arraysEqual(a, b) {
@@ -185,8 +211,16 @@ function hasAvailableMoves() {
   return false;
 }
 
+function resetGameOverModal() {
+  gameOverMessageEl.textContent = 'Игра окончена';
+  nameInputEl.value = '';
+  nameInputEl.hidden = false;
+  saveScoreBtn.hidden = false;
+}
+
 function showGameOver() {
   isOver = true;
+  resetGameOverModal();
   gameOverEl.hidden = false;
   updateUndoState();
 }
@@ -195,6 +229,22 @@ function hideGameOver() {
   isOver = false;
   gameOverEl.hidden = true;
   updateUndoState();
+}
+
+function saveScore() {
+  const name = nameInputEl.value.trim();
+  if (!name) {
+    nameInputEl.focus();
+    return;
+  }
+
+  const leaderboard = loadLeaderboard();
+  leaderboard.push({ name, score, date: new Date().toISOString() });
+  saveLeaderboard(leaderboard);
+
+  nameInputEl.hidden = true;
+  saveScoreBtn.hidden = true;
+  gameOverMessageEl.textContent = 'Ваш рекорд сохранён';
 }
 
 function updateUndoState() {
@@ -297,6 +347,7 @@ newGameBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
 undoBtn.addEventListener('click', undo);
+saveScoreBtn.addEventListener('click', saveScore);
 
 function init() {
   const saved = loadState();
@@ -306,6 +357,8 @@ function init() {
     score = saved.score || 0;
     best = saved.best || 0;
     isOver = Boolean(saved.isOver);
+
+    if (isOver) resetGameOverModal();
     gameOverEl.hidden = !isOver;
 
     render();
