@@ -6,10 +6,14 @@ const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
 const bestEl = document.getElementById('best');
 const newGameBtn = document.getElementById('new-game-btn');
+const restartBtn = document.getElementById('restart-btn');
+const gameOverEl = document.getElementById('game-over');
+const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
 
 let board = createEmptyBoard();
 let score = 0;
 let best = 0;
+let isOver = false;
 
 function createEmptyBoard() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -140,6 +144,34 @@ function addRandomTile() {
   return true;
 }
 
+function hasAvailableMoves() {
+  if (getEmptyCells().length > 0) return true;
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE - 1; c++) {
+      if (board[r][c] === board[r][c + 1]) return true;
+    }
+  }
+
+  for (let c = 0; c < SIZE; c++) {
+    for (let r = 0; r < SIZE - 1; r++) {
+      if (board[r][c] === board[r + 1][c]) return true;
+    }
+  }
+
+  return false;
+}
+
+function showGameOver() {
+  isOver = true;
+  gameOverEl.hidden = false;
+}
+
+function hideGameOver() {
+  isOver = false;
+  gameOverEl.hidden = true;
+}
+
 function render() {
   boardEl.innerHTML = '';
 
@@ -165,6 +197,8 @@ function render() {
 }
 
 function handleMove(direction) {
+  if (isOver) return;
+
   const moves = { left: moveLeft, right: moveRight, up: moveUp, down: moveDown };
   const move = moves[direction];
   if (!move) return;
@@ -177,11 +211,14 @@ function handleMove(direction) {
 
   addRandomTile();
   render();
+
+  if (!hasAvailableMoves()) showGameOver();
 }
 
 function startGame() {
   board = createEmptyBoard();
   score = 0;
+  hideGameOver();
 
   const startTiles = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < startTiles; i++) addRandomTile();
@@ -205,5 +242,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 newGameBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', startGame);
+gameOverRestartBtn.addEventListener('click', startGame);
 
 startGame();

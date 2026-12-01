@@ -24,24 +24,31 @@
       <button class="new-game-btn" type="button" id="new-game-btn">New Game</button>
     </header>
 
-    <main class="board" id="board">
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-      <div class="cell"></div>
-    </main>
+    <div class="board-wrapper">
+      <main class="board" id="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+      </main>
+
+      <div class="game-over" id="game-over" hidden>
+        <p class="game-over-message">Игра окончена</p>
+        <button class="game-over-restart-btn" type="button" id="game-over-restart-btn">Начать заново</button>
+      </div>
+    </div>
 
     <div class="controls">
       <button class="control-btn" type="button" id="undo-btn" aria-label="Отменить ход">↺</button>
