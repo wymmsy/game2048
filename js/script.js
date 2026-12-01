@@ -1,1 +1,209 @@
 'use strict';
+
+const SIZE = 4;
+
+const boardEl = document.getElementById('board');
+const scoreEl = document.getElementById('score');
+const bestEl = document.getElementById('best');
+const newGameBtn = document.getElementById('new-game-btn');
+
+let board = createEmptyBoard();
+let score = 0;
+let best = 0;
+
+function createEmptyBoard() {
+  return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+}
+
+function arraysEqual(a, b) {
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+
+function mergeLine(line) {
+  let current = line.filter((value) => value !== 0);
+  let gained = 0;
+  let merged = true;
+
+  while (merged) {
+    merged = false;
+    const next = [];
+    let i = 0;
+
+    while (i < current.length) {
+      if (i + 1 < current.length && current[i] === current[i + 1]) {
+        const value = current[i] * 2;
+        next.push(value);
+        gained += value;
+        merged = true;
+        i += 2;
+      } else {
+        next.push(current[i]);
+        i += 1;
+      }
+    }
+
+    current = next;
+  }
+
+  while (current.length < SIZE) {
+    current.push(0);
+  }
+
+  return { line: current, gained };
+}
+
+function moveLeft() {
+  let moved = false;
+  let scoreGained = 0;
+
+  for (let r = 0; r < SIZE; r++) {
+    const original = board[r];
+    const { line, gained } = mergeLine(original);
+
+    board[r] = line;
+    scoreGained += gained;
+    if (!arraysEqual(original, line)) moved = true;
+  }
+
+  return { moved, scoreGained };
+}
+
+function moveRight() {
+  let moved = false;
+  let scoreGained = 0;
+
+  for (let r = 0; r < SIZE; r++) {
+    const original = board[r];
+    const { line, gained } = mergeLine(original.slice().reverse());
+    const result = line.reverse();
+
+    board[r] = result;
+    scoreGained += gained;
+    if (!arraysEqual(original, result)) moved = true;
+  }
+
+  return { moved, scoreGained };
+}
+
+function moveUp() {
+  let moved = false;
+  let scoreGained = 0;
+
+  for (let c = 0; c < SIZE; c++) {
+    const original = board.map((row) => row[c]);
+    const { line, gained } = mergeLine(original);
+
+    for (let r = 0; r < SIZE; r++) board[r][c] = line[r];
+    scoreGained += gained;
+    if (!arraysEqual(original, line)) moved = true;
+  }
+
+  return { moved, scoreGained };
+}
+
+function moveDown() {
+  let moved = false;
+  let scoreGained = 0;
+
+  for (let c = 0; c < SIZE; c++) {
+    const original = board.map((row) => row[c]);
+    const { line, gained } = mergeLine(original.slice().reverse());
+    const result = line.reverse();
+
+    for (let r = 0; r < SIZE; r++) board[r][c] = result[r];
+    scoreGained += gained;
+    if (!arraysEqual(original, result)) moved = true;
+  }
+
+  return { moved, scoreGained };
+}
+
+function getEmptyCells() {
+  const cells = [];
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (board[r][c] === 0) cells.push([r, c]);
+    }
+  }
+
+  return cells;
+}
+
+function addRandomTile() {
+  const empty = getEmptyCells();
+  if (empty.length === 0) return false;
+
+  const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+  board[r][c] = Math.random() < 0.9 ? 2 : 4;
+
+  return true;
+}
+
+function render() {
+  boardEl.innerHTML = '';
+
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const value = board[r][c];
+      const cellEl = document.createElement('div');
+
+      if (value === 0) {
+        cellEl.className = 'cell';
+      } else {
+        cellEl.className = 'tile';
+        cellEl.dataset.value = value;
+        cellEl.textContent = value;
+      }
+
+      boardEl.appendChild(cellEl);
+    }
+  }
+
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
+}
+
+function handleMove(direction) {
+  const moves = { left: moveLeft, right: moveRight, up: moveUp, down: moveDown };
+  const move = moves[direction];
+  if (!move) return;
+
+  const { moved, scoreGained } = move();
+  if (!moved) return;
+
+  score += scoreGained;
+  if (score > best) best = score;
+
+  addRandomTile();
+  render();
+}
+
+function startGame() {
+  board = createEmptyBoard();
+  score = 0;
+
+  const startTiles = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < startTiles; i++) addRandomTile();
+
+  render();
+}
+
+const KEY_DIRECTIONS = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+};
+
+document.addEventListener('keydown', (event) => {
+  const direction = KEY_DIRECTIONS[event.key];
+  if (!direction) return;
+
+  event.preventDefault();
+  handleMove(direction);
+});
+
+newGameBtn.addEventListener('click', startGame);
+
+startGame();
