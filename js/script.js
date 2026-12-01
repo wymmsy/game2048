@@ -1,6 +1,7 @@
 'use strict';
 
 const SIZE = 4;
+const STORAGE_KEY = '2048-game-state';
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('score');
@@ -23,6 +24,22 @@ function createEmptyBoard() {
 
 function cloneBoard(source) {
   return source.map((row) => row.slice());
+}
+
+function saveState() {
+  const state = { board, score, best, isOver };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return null;
+  }
 }
 
 function arraysEqual(a, b) {
@@ -231,6 +248,8 @@ function handleMove(direction) {
   updateUndoState();
 
   if (!hasAvailableMoves()) showGameOver();
+
+  saveState();
 }
 
 function undo() {
@@ -242,6 +261,7 @@ function undo() {
 
   render();
   updateUndoState();
+  saveState();
 }
 
 function startGame() {
@@ -255,6 +275,7 @@ function startGame() {
 
   render();
   updateUndoState();
+  saveState();
 }
 
 const KEY_DIRECTIONS = {
@@ -277,4 +298,21 @@ restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
 undoBtn.addEventListener('click', undo);
 
-startGame();
+function init() {
+  const saved = loadState();
+
+  if (saved && Array.isArray(saved.board)) {
+    board = saved.board;
+    score = saved.score || 0;
+    best = saved.best || 0;
+    isOver = Boolean(saved.isOver);
+    gameOverEl.hidden = !isOver;
+
+    render();
+    updateUndoState();
+  } else {
+    startGame();
+  }
+}
+
+init();
