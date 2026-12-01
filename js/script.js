@@ -7,6 +7,7 @@ const scoreEl = document.getElementById('score');
 const bestEl = document.getElementById('best');
 const newGameBtn = document.getElementById('new-game-btn');
 const restartBtn = document.getElementById('restart-btn');
+const undoBtn = document.getElementById('undo-btn');
 const gameOverEl = document.getElementById('game-over');
 const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
 
@@ -14,9 +15,14 @@ let board = createEmptyBoard();
 let score = 0;
 let best = 0;
 let isOver = false;
+let history = [];
 
 function createEmptyBoard() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+}
+
+function cloneBoard(source) {
+  return source.map((row) => row.slice());
 }
 
 function arraysEqual(a, b) {
@@ -165,11 +171,17 @@ function hasAvailableMoves() {
 function showGameOver() {
   isOver = true;
   gameOverEl.hidden = false;
+  updateUndoState();
 }
 
 function hideGameOver() {
   isOver = false;
   gameOverEl.hidden = true;
+  updateUndoState();
+}
+
+function updateUndoState() {
+  undoBtn.disabled = isOver || history.length === 0;
 }
 
 function render() {
@@ -203,27 +215,46 @@ function handleMove(direction) {
   const move = moves[direction];
   if (!move) return;
 
+  const previousBoard = cloneBoard(board);
+  const previousScore = score;
+
   const { moved, scoreGained } = move();
   if (!moved) return;
+
+  history.push({ board: previousBoard, score: previousScore });
 
   score += scoreGained;
   if (score > best) best = score;
 
   addRandomTile();
   render();
+  updateUndoState();
 
   if (!hasAvailableMoves()) showGameOver();
+}
+
+function undo() {
+  if (isOver || history.length === 0) return;
+
+  const previous = history.pop();
+  board = previous.board;
+  score = previous.score;
+
+  render();
+  updateUndoState();
 }
 
 function startGame() {
   board = createEmptyBoard();
   score = 0;
+  history = [];
   hideGameOver();
 
   const startTiles = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < startTiles; i++) addRandomTile();
 
   render();
+  updateUndoState();
 }
 
 const KEY_DIRECTIONS = {
@@ -244,5 +275,6 @@ document.addEventListener('keydown', (event) => {
 newGameBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
+undoBtn.addEventListener('click', undo);
 
 startGame();

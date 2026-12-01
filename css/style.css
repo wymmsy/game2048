@@ -160,6 +160,15 @@ body {
   background-color: #cbbfb2;
 }
 
+.control-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.control-btn:disabled:hover {
+  background-color: #d8cfc4;
+}
+
 .tile {
   display: flex;
   align-items: center;
