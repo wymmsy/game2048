@@ -122,3 +122,138 @@ body {
 .control-btn:hover {
   background-color: #cbbfb2;
 }
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: #776e65;
+  background-color: #eee4da;
+}
+
+.tile[data-value="4"] {
+  background-color: #ede0c8;
+  color: #776e65;
+}
+
+.tile[data-value="8"] {
+  background-color: #f2b179;
+  color: #f9f6f2;
+}
+
+.tile[data-value="16"] {
+  background-color: #f59563;
+  color: #f9f6f2;
+}
+
+.tile[data-value="32"] {
+  background-color: #f67c5f;
+  color: #f9f6f2;
+}
+
+.tile[data-value="64"] {
+  background-color: #f65e3b;
+  color: #f9f6f2;
+}
+
+.tile[data-value="128"] {
+  background-color: #edcf72;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile[data-value="256"] {
+  background-color: #edcc61;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile[data-value="512"] {
+  background-color: #edc850;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile[data-value="1024"] {
+  background-color: #edc53f;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+.tile[data-value="2048"] {
+  background-color: #edc22e;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+.tile[data-value="4096"],
+.tile[data-value="8192"] {
+  background-color: #3c3a32;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+@media (max-width: 600px) {
+  .game {
+    margin: 20px auto;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .scores {
+    gap: 6px;
+  }
+
+  .score-box {
+    padding: 6px 12px;
+    min-width: 56px;
+  }
+
+  .new-game-btn {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+
+  .board {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .tile {
+    font-size: 1.2rem;
+  }
+
+  .control-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+  }
+
+  .controls {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header {
+    justify-content: center;
+  }
+
+  .scores {
+    margin-left: 0;
+    order: 1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .new-game-btn {
+    order: 2;
+    width: 100%;
+  }
+}
