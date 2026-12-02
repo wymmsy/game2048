@@ -104,6 +104,127 @@ body {
 
 .board-wrapper {
   position: relative;
+  touch-action: none;
+}
+
+.tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 120ms ease-in-out;
+}
+
+.tile-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: #776e65;
+  background-color: #eee4da;
+}
+
+.tile-inner[data-value="4"] {
+  background-color: #ede0c8;
+  color: #776e65;
+}
+
+.tile-inner[data-value="8"] {
+  background-color: #f2b179;
+  color: #f9f6f2;
+}
+
+.tile-inner[data-value="16"] {
+  background-color: #f59563;
+  color: #f9f6f2;
+}
+
+.tile-inner[data-value="32"] {
+  background-color: #f67c5f;
+  color: #f9f6f2;
+}
+
+.tile-inner[data-value="64"] {
+  background-color: #f65e3b;
+  color: #f9f6f2;
+}
+
+.tile-inner[data-value="128"] {
+  background-color: #edcf72;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile-inner[data-value="256"] {
+  background-color: #edcc61;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile-inner[data-value="512"] {
+  background-color: #edc850;
+  color: #f9f6f2;
+  font-size: 1.4rem;
+}
+
+.tile-inner[data-value="1024"] {
+  background-color: #edc53f;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+.tile-inner[data-value="2048"] {
+  background-color: #edc22e;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+.tile-inner[data-value="4096"],
+.tile-inner[data-value="8192"] {
+  background-color: #3c3a32;
+  color: #f9f6f2;
+  font-size: 1.2rem;
+}
+
+.tile-inner--spawn {
+  animation: tile-spawn 150ms ease-in-out;
+}
+
+.tile-inner--pop {
+  animation: tile-pop 150ms ease-in-out;
+}
+
+@keyframes tile-spawn {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes tile-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .game-over {
@@ -281,80 +402,6 @@ body {
   background-color: #9f8b76;
 }
 
-.tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 1 / 1;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 1.6rem;
-  color: #776e65;
-  background-color: #eee4da;
-}
-
-.tile[data-value="4"] {
-  background-color: #ede0c8;
-  color: #776e65;
-}
-
-.tile[data-value="8"] {
-  background-color: #f2b179;
-  color: #f9f6f2;
-}
-
-.tile[data-value="16"] {
-  background-color: #f59563;
-  color: #f9f6f2;
-}
-
-.tile[data-value="32"] {
-  background-color: #f67c5f;
-  color: #f9f6f2;
-}
-
-.tile[data-value="64"] {
-  background-color: #f65e3b;
-  color: #f9f6f2;
-}
-
-.tile[data-value="128"] {
-  background-color: #edcf72;
-  color: #f9f6f2;
-  font-size: 1.4rem;
-}
-
-.tile[data-value="256"] {
-  background-color: #edcc61;
-  color: #f9f6f2;
-  font-size: 1.4rem;
-}
-
-.tile[data-value="512"] {
-  background-color: #edc850;
-  color: #f9f6f2;
-  font-size: 1.4rem;
-}
-
-.tile[data-value="1024"] {
-  background-color: #edc53f;
-  color: #f9f6f2;
-  font-size: 1.2rem;
-}
-
-.tile[data-value="2048"] {
-  background-color: #edc22e;
-  color: #f9f6f2;
-  font-size: 1.2rem;
-}
-
-.tile[data-value="4096"],
-.tile[data-value="8192"] {
-  background-color: #3c3a32;
-  color: #f9f6f2;
-  font-size: 1.2rem;
-}
-
 @media (max-width: 600px) {
   .game {
     margin: 20px auto;
@@ -383,7 +430,7 @@ body {
     padding: 8px;
   }
 
-  .tile {
+  .tile-inner {
     font-size: 1.2rem;
   }
 

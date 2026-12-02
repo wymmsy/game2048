@@ -4,8 +4,14 @@ const SIZE = 4;
 const STORAGE_KEY = '2048-game-state';
 const LEADERBOARD_KEY = '2048-leaderboard';
 const LEADERBOARD_SIZE = 10;
+const SLIDE_DURATION_MS = 120;
+const POP_DURATION_MS = 150;
+const SPAWN_DURATION_MS = 150;
+const SWIPE_THRESHOLD = 30;
 
 const boardEl = document.getElementById('board');
+const boardWrapperEl = document.getElementById('board-wrapper');
+const tilesEl = document.getElementById('tiles');
 const scoreEl = document.getElementById('score');
 const bestEl = document.getElementById('best');
 const newGameBtn = document.getElementById('new-game-btn');
@@ -27,6 +33,9 @@ let score = 0;
 let best = 0;
 let isOver = false;
 let history = [];
+let tileEls = createEmptyBoard().map((row) => row.map(() => null));
+let isAnimating = false;
+let renderGeneration = 0;
 
 function createEmptyBoard() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -133,7 +142,11 @@ function arraysEqual(a, b) {
 }
 
 function mergeLine(line) {
-  let current = line.filter((value) => value !== 0);
+  let current = [];
+  line.forEach((value, index) => {
+    if (value !== 0) current.push({ value, from: [index] });
+  });
+
   let gained = 0;
   let merged = true;
 
@@ -143,9 +156,9 @@ function mergeLine(line) {
     let i = 0;
 
     while (i < current.length) {
-      if (i + 1 < current.length && current[i] === current[i + 1]) {
-        const value = current[i] * 2;
-        next.push(value);
+      if (i + 1 < current.length && current[i].value === current[i + 1].value) {
+        const value = current[i].value * 2;
+        next.push({ value, from: current[i].from.concat(current[i + 1].from) });
         gained += value;
         merged = true;
         i += 2;
@@ -158,77 +171,135 @@ function mergeLine(line) {
     current = next;
   }
 
-  while (current.length < SIZE) {
-    current.push(0);
-  }
+  const values = current.map((tile) => tile.value);
+  while (values.length < SIZE) values.push(0);
 
-  return { line: current, gained };
+  return { values, gained, tiles: current };
+}
+
+function collectMoves(tiles, toCoord, fromCoord) {
+  const moves = [];
+
+  tiles.forEach((tile, destIndex) => {
+    tile.from.forEach((originIndex, i) => {
+      const { r: toR, c: toC } = toCoord(destIndex);
+      const { r: fromR, c: fromC } = fromCoord(originIndex);
+
+      moves.push({
+        fromR,
+        fromC,
+        toR,
+        toC,
+        merged: tile.from.length > 1,
+        survivor: i === 0,
+        value: tile.value,
+      });
+    });
+  });
+
+  return moves;
 }
 
 function moveLeft() {
   let moved = false;
   let scoreGained = 0;
+  let moves = [];
 
   for (let r = 0; r < SIZE; r++) {
     const original = board[r];
-    const { line, gained } = mergeLine(original);
+    const { values, gained, tiles } = mergeLine(original);
 
-    board[r] = line;
+    board[r] = values;
     scoreGained += gained;
-    if (!arraysEqual(original, line)) moved = true;
+    if (!arraysEqual(original, values)) moved = true;
+
+    moves = moves.concat(
+      collectMoves(
+        tiles,
+        (index) => ({ r, c: index }),
+        (index) => ({ r, c: index })
+      )
+    );
   }
 
-  return { moved, scoreGained };
+  return { moved, scoreGained, moves };
 }
 
 function moveRight() {
   let moved = false;
   let scoreGained = 0;
+  let moves = [];
 
   for (let r = 0; r < SIZE; r++) {
     const original = board[r];
-    const { line, gained } = mergeLine(original.slice().reverse());
-    const result = line.reverse();
+    const { values, gained, tiles } = mergeLine(original.slice().reverse());
+    const result = values.slice().reverse();
 
     board[r] = result;
     scoreGained += gained;
     if (!arraysEqual(original, result)) moved = true;
+
+    moves = moves.concat(
+      collectMoves(
+        tiles,
+        (index) => ({ r, c: SIZE - 1 - index }),
+        (index) => ({ r, c: SIZE - 1 - index })
+      )
+    );
   }
 
-  return { moved, scoreGained };
+  return { moved, scoreGained, moves };
 }
 
 function moveUp() {
   let moved = false;
   let scoreGained = 0;
+  let moves = [];
 
   for (let c = 0; c < SIZE; c++) {
     const original = board.map((row) => row[c]);
-    const { line, gained } = mergeLine(original);
+    const { values, gained, tiles } = mergeLine(original);
 
-    for (let r = 0; r < SIZE; r++) board[r][c] = line[r];
+    for (let r = 0; r < SIZE; r++) board[r][c] = values[r];
     scoreGained += gained;
-    if (!arraysEqual(original, line)) moved = true;
+    if (!arraysEqual(original, values)) moved = true;
+
+    moves = moves.concat(
+      collectMoves(
+        tiles,
+        (index) => ({ r: index, c }),
+        (index) => ({ r: index, c })
+      )
+    );
   }
 
-  return { moved, scoreGained };
+  return { moved, scoreGained, moves };
 }
 
 function moveDown() {
   let moved = false;
   let scoreGained = 0;
+  let moves = [];
 
   for (let c = 0; c < SIZE; c++) {
     const original = board.map((row) => row[c]);
-    const { line, gained } = mergeLine(original.slice().reverse());
-    const result = line.reverse();
+    const { values, gained, tiles } = mergeLine(original.slice().reverse());
+    const result = values.slice().reverse();
 
     for (let r = 0; r < SIZE; r++) board[r][c] = result[r];
     scoreGained += gained;
     if (!arraysEqual(original, result)) moved = true;
+
+    moves = moves.concat(
+      collectMoves(
+        tiles,
+        (index) => ({ r: SIZE - 1 - index, c }),
+        (index) => ({ r: SIZE - 1 - index, c })
+      )
+    );
   }
 
-  return { moved, scoreGained };
+  return { moved, scoreGained, moves };
 }
 
 function getEmptyCells() {
@@ -245,12 +316,13 @@ function getEmptyCells() {
 
 function addRandomTile() {
   const empty = getEmptyCells();
-  if (empty.length === 0) return false;
+  if (empty.length === 0) return null;
 
   const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-  board[r][c] = Math.random() < 0.9 ? 2 : 4;
+  const value = Math.random() < 0.9 ? 2 : 4;
+  board[r][c] = value;
 
-  return true;
+  return { r, c, value };
 }
 
 function hasAvailableMoves() {
@@ -311,23 +383,61 @@ function updateUndoState() {
   undoBtn.disabled = isOver || history.length === 0;
 }
 
-function render() {
-  boardEl.innerHTML = '';
+function getCellRect(r, c) {
+  const cellEl = boardEl.children[r * SIZE + c];
+  return {
+    left: cellEl.offsetLeft,
+    top: cellEl.offsetTop,
+    width: cellEl.offsetWidth,
+    height: cellEl.offsetHeight,
+  };
+}
+
+function createTileElement(value) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+
+  const inner = document.createElement('div');
+  inner.className = 'tile-inner';
+  inner.dataset.value = value;
+  inner.textContent = value;
+
+  tile.appendChild(inner);
+  return tile;
+}
+
+function positionTileElement(el, r, c) {
+  const rect = getCellRect(r, c);
+  el.style.width = `${rect.width}px`;
+  el.style.height = `${rect.height}px`;
+  el.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
+}
+
+function repositionTiles() {
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const el = tileEls[r][c];
+      if (el) positionTileElement(el, r, c);
+    }
+  }
+}
+
+function renderSnapshot() {
+  renderGeneration += 1;
+  isAnimating = false;
+
+  tilesEl.innerHTML = '';
+  tileEls = createEmptyBoard().map((row) => row.map(() => null));
 
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const value = board[r][c];
-      const cellEl = document.createElement('div');
+      if (value === 0) continue;
 
-      if (value === 0) {
-        cellEl.className = 'cell';
-      } else {
-        cellEl.className = 'tile';
-        cellEl.dataset.value = value;
-        cellEl.textContent = value;
-      }
-
-      boardEl.appendChild(cellEl);
+      const el = createTileElement(value);
+      positionTileElement(el, r, c);
+      tilesEl.appendChild(el);
+      tileEls[r][c] = el;
     }
   }
 
@@ -335,31 +445,90 @@ function render() {
   bestEl.textContent = best;
 }
 
-function handleMove(direction) {
-  if (isOver) return;
+function animateMove(moves, spawn, onComplete) {
+  isAnimating = true;
+  const generation = renderGeneration;
 
-  const moves = { left: moveLeft, right: moveRight, up: moveUp, down: moveDown };
-  const move = moves[direction];
-  if (!move) return;
+  const arrivals = new Map();
+
+  moves.forEach((move) => {
+    const el = tileEls[move.fromR][move.fromC];
+    tileEls[move.fromR][move.fromC] = null;
+
+    positionTileElement(el, move.toR, move.toC);
+
+    const key = `${move.toR},${move.toC}`;
+    if (!arrivals.has(key)) arrivals.set(key, []);
+    arrivals.get(key).push({ ...move, el });
+  });
+
+  setTimeout(() => {
+    if (generation !== renderGeneration) return;
+
+    arrivals.forEach((group, key) => {
+      const [toR, toC] = key.split(',').map(Number);
+      const survivorEntry = group.find((entry) => entry.survivor) || group[0];
+      const survivorEl = survivorEntry.el;
+
+      group.forEach((entry) => {
+        if (entry.el !== survivorEl) entry.el.remove();
+      });
+
+      if (group.length > 1) {
+        const inner = survivorEl.querySelector('.tile-inner');
+        inner.textContent = survivorEntry.value;
+        inner.dataset.value = survivorEntry.value;
+        inner.classList.add('tile-inner--pop');
+        setTimeout(() => inner.classList.remove('tile-inner--pop'), POP_DURATION_MS);
+      }
+
+      tileEls[toR][toC] = survivorEl;
+    });
+
+    if (spawn) {
+      const spawnEl = createTileElement(spawn.value);
+      positionTileElement(spawnEl, spawn.r, spawn.c);
+      tilesEl.appendChild(spawnEl);
+      tileEls[spawn.r][spawn.c] = spawnEl;
+
+      const inner = spawnEl.querySelector('.tile-inner');
+      inner.classList.add('tile-inner--spawn');
+      setTimeout(() => inner.classList.remove('tile-inner--spawn'), SPAWN_DURATION_MS);
+    }
+
+    isAnimating = false;
+    if (onComplete) onComplete();
+  }, SLIDE_DURATION_MS);
+}
+
+function handleMove(direction) {
+  if (isOver || isAnimating) return;
+
+  const directionHandlers = { left: moveLeft, right: moveRight, up: moveUp, down: moveDown };
+  const handler = directionHandlers[direction];
+  if (!handler) return;
 
   const previousBoard = cloneBoard(board);
   const previousScore = score;
 
-  const { moved, scoreGained } = move();
+  const { moved, scoreGained, moves } = handler();
   if (!moved) return;
 
   history.push({ board: previousBoard, score: previousScore });
 
   score += scoreGained;
   if (score > best) best = score;
+  scoreEl.textContent = score;
+  bestEl.textContent = best;
 
-  addRandomTile();
-  render();
+  const spawn = addRandomTile();
+
   updateUndoState();
-
-  if (!hasAvailableMoves()) showGameOver();
-
   saveState();
+
+  animateMove(moves, spawn, () => {
+    if (!hasAvailableMoves()) showGameOver();
+  });
 }
 
 function undo() {
@@ -369,7 +538,7 @@ function undo() {
   board = previous.board;
   score = previous.score;
 
-  render();
+  renderSnapshot();
   updateUndoState();
   saveState();
 }
@@ -383,7 +552,7 @@ function startGame() {
   const startTiles = 1 + Math.floor(Math.random() * 3);
   for (let i = 0; i < startTiles; i++) addRandomTile();
 
-  render();
+  renderSnapshot();
   updateUndoState();
   saveState();
 }
@@ -402,6 +571,35 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   handleMove(direction);
 });
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+boardWrapperEl.addEventListener(
+  'touchstart',
+  (event) => {
+    const touch = event.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+  },
+  { passive: true }
+);
+
+boardWrapperEl.addEventListener('touchend', (event) => {
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    handleMove(dx > 0 ? 'right' : 'left');
+  } else {
+    handleMove(dy > 0 ? 'down' : 'up');
+  }
+});
+
+window.addEventListener('resize', repositionTiles);
 
 newGameBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
@@ -423,7 +621,7 @@ function init() {
     if (isOver) resetGameOverModal();
     gameOverEl.hidden = !isOver;
 
-    render();
+    renderSnapshot();
     updateUndoState();
   } else {
     startGame();
