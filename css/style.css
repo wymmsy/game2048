@@ -206,6 +206,81 @@ body {
   background-color: #d8cfc4;
 }
 
+.leaderboard {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(60, 58, 50, 0.5);
+  z-index: 10;
+}
+
+.leaderboard-panel {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background-color: #faf8ef;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.leaderboard-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #3c3a32;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #eee4da;
+  color: #776e65;
+  font-size: 0.9rem;
+}
+
+.leaderboard-table th {
+  color: #a39489;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.leaderboard-empty {
+  text-align: center;
+  color: #a39489;
+  padding: 16px 0;
+}
+
+.leaderboard-close-btn {
+  display: block;
+  width: 100%;
+  background-color: #8f7a66;
+  color: #f9f6f2;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.leaderboard-close-btn:hover {
+  background-color: #9f8b76;
+}
+
 .tile {
   display: flex;
   align-items: center;

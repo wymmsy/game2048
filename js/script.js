@@ -16,6 +16,11 @@ const gameOverMessageEl = document.getElementById('game-over-message');
 const nameInputEl = document.getElementById('name-input');
 const saveScoreBtn = document.getElementById('save-score-btn');
 const gameOverRestartBtn = document.getElementById('game-over-restart-btn');
+const controlsEl = document.getElementById('controls');
+const leaderboardEl = document.getElementById('leaderboard');
+const leaderboardBodyEl = document.getElementById('leaderboard-body');
+const leaderboardBtn = document.getElementById('leaderboard-btn');
+const leaderboardCloseBtn = document.getElementById('leaderboard-close-btn');
 
 let board = createEmptyBoard();
 let score = 0;
@@ -66,6 +71,61 @@ function saveLeaderboard(entries) {
     .slice(0, LEADERBOARD_SIZE);
 
   localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(top));
+}
+
+function formatDate(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+
+  return `${day}.${month}.${date.getFullYear()}`;
+}
+
+function renderLeaderboard() {
+  const entries = loadLeaderboard().sort((a, b) => b.score - a.score);
+  leaderboardBodyEl.innerHTML = '';
+
+  if (entries.length === 0) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+
+    cell.colSpan = 3;
+    cell.className = 'leaderboard-empty';
+    cell.textContent = 'Пока нет результатов';
+
+    row.appendChild(cell);
+    leaderboardBodyEl.appendChild(row);
+    return;
+  }
+
+  entries.forEach((entry) => {
+    const row = document.createElement('tr');
+
+    const nameCell = document.createElement('td');
+    nameCell.textContent = entry.name;
+
+    const scoreCell = document.createElement('td');
+    scoreCell.textContent = entry.score;
+
+    const dateCell = document.createElement('td');
+    dateCell.textContent = formatDate(entry.date);
+
+    row.append(nameCell, scoreCell, dateCell);
+    leaderboardBodyEl.appendChild(row);
+  });
+}
+
+function openLeaderboard() {
+  renderLeaderboard();
+  leaderboardEl.hidden = false;
+  controlsEl.hidden = true;
+}
+
+function closeLeaderboard() {
+  leaderboardEl.hidden = true;
+  controlsEl.hidden = false;
 }
 
 function arraysEqual(a, b) {
@@ -347,6 +407,8 @@ newGameBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 gameOverRestartBtn.addEventListener('click', startGame);
 undoBtn.addEventListener('click', undo);
+leaderboardBtn.addEventListener('click', openLeaderboard);
+leaderboardCloseBtn.addEventListener('click', closeLeaderboard);
 saveScoreBtn.addEventListener('click', saveScore);
 
 function init() {

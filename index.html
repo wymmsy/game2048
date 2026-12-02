@@ -52,10 +52,27 @@
       </div>
     </div>
 
-    <div class="controls">
+    <div class="controls" id="controls">
       <button class="control-btn" type="button" id="undo-btn" aria-label="Отменить ход">↺</button>
       <button class="control-btn" type="button" id="restart-btn" aria-label="Начать заново">⟳</button>
       <button class="control-btn" type="button" id="leaderboard-btn" aria-label="Таблица рекордов">▦</button>
+    </div>
+  </div>
+
+  <div class="leaderboard" id="leaderboard" hidden>
+    <div class="leaderboard-panel">
+      <h2 class="leaderboard-title">Таблица лидеров</h2>
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>Имя</th>
+            <th>Очки</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+      <button class="leaderboard-close-btn" type="button" id="leaderboard-close-btn">Закрыть</button>
     </div>
   </div>
 
